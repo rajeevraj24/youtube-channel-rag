@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube RAG</title>
+  <link rel="stylesheet" href="/static/style.css?v=2" />
+</head>
+<body>
+  <!-- YouTube-style Top Navbar -->
+  <header class="yt-navbar">
+    <div class="yt-brand">
+      <div class="yt-logo">▶</div>
+      <span class="yt-title">YouTube<span>RAG</span></span>
+    </div>
+
+    <div class="yt-search-wrap">
+      <input
+        id="url"
+        type="text"
+        placeholder="Paste YouTube video link (https://youtu.be/...)"
+      />
+      <button id="ingest-btn" type="button" class="yt-load-btn" onclick="ingest()">
+        Load Video
+      </button>
+    </div>
+
+    <span id="status-pill" class="status-pill">Ready</span>
+  </header>
+
+  <!-- Main 2-Column YouTube Layout -->
+  <main class="yt-layout">
+    <!-- Left: Video Player & Info -->
+    <section class="yt-player-col">
+      <div class="yt-player-box" id="player-box">
+        <div id="player-placeholder" class="yt-placeholder">
+          <div class="yt-play-icon">▶</div>
+          <p>Upar YouTube link paste karein aur <b>Load Video</b> dabayein</p>
+        </div>
+        <iframe
+          id="yt-iframe"
+          class="hidden"
+          title="YouTube video player"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+
+      <div id="preview" class="yt-video-info hidden">
+        <img id="thumb" alt="Thumbnail" />
+        <div class="yt-video-meta">
+          <h2 id="preview-title">Video Ready</h2>
+          <p id="preview-sub">Ready to load</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Chat / Q&A Panel (YouTube Live Chat Style) -->
+    <aside class="yt-chat-col">
+      <div class="yt-chat-header">
+        <span>Ask this video</span>
+        <button class="yt-clear-btn" type="button" onclick="clearChat()">Clear</button>
+      </div>
+
+      <div id="chat-history" class="yt-chat-body">
+        <div class="yt-empty-chat" id="empty-chat">
+          Video load karke koi bhi sawaal poochhein — jaise <i>"summarise the video"</i>.
+        </div>
+      </div>
+
+      <div class="yt-chat-input-area">
+        <textarea
+          id="question"
+          rows="2"
+          placeholder="Ask something about the video..."
+        ></textarea>
+        <button id="run-btn" type="button" class="yt-send-btn" onclick="executeAll()">
+          Send
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <script src="/static/app.js?v=2"></script>
+</body>
+</html>

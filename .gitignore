@@ -1,0 +1,21 @@
+# Virtual environment & cache
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Vector store & local runtime artifacts
+chroma_db/
+ask_logs.txt
+
+# Editors & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db 

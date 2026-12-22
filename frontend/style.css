@@ -24,7 +24,6 @@ body {
   flex-direction: column;
 }
 
-/* Navbar */
 .yt-navbar {
   height: 60px;
   padding: 0 20px;
@@ -131,7 +130,6 @@ body {
   color: #f87171;
 }
 
-/* Main 2-Column Layout */
 .yt-layout {
   flex: 1;
   display: grid;
@@ -144,7 +142,6 @@ body {
   min-height: 0;
 }
 
-/* Left Column: Player */
 .yt-player-col {
   display: flex;
   flex-direction: column;
@@ -220,7 +217,46 @@ body {
   color: var(--muted);
 }
 
-/* Right Column: Live Chat Style Q&A */
+.yt-transcript-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.yt-transcript-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.yt-transcript-header label {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.yt-transcript-box textarea {
+  width: 100%;
+  resize: vertical;
+  background: #0f0f0f;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  outline: none;
+  font-family: inherit;
+}
+
+.yt-transcript-box textarea:focus {
+  border-color: var(--accent);
+}
+
 .yt-chat-col {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -388,4 +424,4 @@ button:disabled {
   .yt-chat-col {
     max-height: 600px;
   }
-} 
+}

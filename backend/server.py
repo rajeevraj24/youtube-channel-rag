@@ -32,8 +32,14 @@ def serve_ui():
     return FileResponse(FRONTEND_DIR / "index.html")
 
 
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
+
+
 class IngestRequest(BaseModel):
-    url: str
+    url: str = ""
+    transcript: str | None = None
 
 
 class AskRequest(BaseModel):
@@ -44,9 +50,23 @@ class AskRequest(BaseModel):
 @app.post("/ingest")
 def ingest_video(req: IngestRequest):
     try:
-        text = load_transcript(req.url)
+        url = (req.url or "").strip()
+        manual_text = (req.transcript or "").strip()
+
+        if manual_text:
+            text = manual_text
+            source_label = url or "manual_transcript"
+        else:
+            if not url:
+                raise HTTPException(status_code=400, detail="YouTube URL ya transcript paste karein.")
+            text = load_transcript(url)
+            source_label = url
+
         chunks = chunk_text(text)
-        store.add_chunks(chunks, req.url)
+        if not chunks:
+            raise HTTPException(status_code=400, detail="Transcript empty hai.")
+
+        store.add_chunks(chunks, source_label)
         return {"status": "ok", "chunks_added": len(chunks)}
     except HTTPException:
         raise
@@ -65,4 +85,4 @@ def ask_question(req: AskRequest):
         raise
     except Exception as e:
         traceback.print_exc()
-        raise HTTPException(status_code=500, detail=str(e)) 
+        raise HTTPException(status_code=500, detail=str(e))

@@ -1,5 +1,5 @@
 const API = "";
-let lastIngestedUrl = "";
+let lastIngestedKey = "";
 let chatHistory = [];
 
 function setStatus(text, type = "") {
@@ -38,7 +38,7 @@ function formatText(text) {
     .replace(/\n/g, "<br>");
 }
 
-function updateVideoPreview(url) {
+function updateVideoPreview(url, isLoaded = false, chunksCount = null) {
   const id = getVideoId(url);
   const preview = document.getElementById("preview");
   const iframe = document.getElementById("yt-iframe");
@@ -54,8 +54,9 @@ function updateVideoPreview(url) {
 
   document.getElementById("thumb").src = `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
   document.getElementById("preview-title").textContent = `Video ID: ${id}`;
-  document.getElementById("preview-sub").textContent =
-    url === lastIngestedUrl ? "Loaded ✓" : "Ready to load";
+  document.getElementById("preview-sub").textContent = isLoaded
+    ? `Loaded (${chunksCount ?? 0} chunks) ✓`
+    : "Ready to load";
   preview.classList.remove("hidden");
 
   iframe.src = `https://www.youtube.com/embed/${id}`;
@@ -64,7 +65,7 @@ function updateVideoPreview(url) {
 }
 
 document.getElementById("url").addEventListener("input", (e) => {
-  updateVideoPreview(e.target.value.trim());
+  updateVideoPreview(e.target.value.trim(), false);
 });
 
 document.getElementById("question").addEventListener("keydown", (e) => {
@@ -103,10 +104,17 @@ function clearChat() {
   setStatus("Chat cleared", "");
 }
 
+function clearTranscript() {
+  document.getElementById("transcript").value = "";
+  lastIngestedKey = "";
+}
+
 async function ingest() {
   const url = document.getElementById("url").value.trim();
-  if (!url) {
-    setStatus("Paste a YouTube link", "err");
+  const transcript = document.getElementById("transcript").value.trim();
+
+  if (!url && !transcript) {
+    setStatus("Paste YouTube link or transcript", "err");
     return false;
   }
 
@@ -114,25 +122,33 @@ async function ingest() {
   document.getElementById("ingest-btn").disabled = true;
 
   try {
+    const payload = { url };
+    if (transcript) {
+      payload.transcript = transcript;
+    }
+
     const res = await fetch(`${API}/ingest`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url }),
+      body: JSON.stringify(payload),
     });
     const { data, raw } = await parseResponse(res);
     if (!res.ok) {
       throw new Error((data && data.detail) || raw || `HTTP ${res.status}`);
     }
 
-    if (url !== lastIngestedUrl) {
+    const currentKey = `${url}::${transcript.length}`;
+    if (currentKey !== lastIngestedKey) {
       chatHistory = [];
       clearChat();
     }
-    lastIngestedUrl = url;
-    updateVideoPreview(url);
+    lastIngestedKey = currentKey;
+
     const chunks = data?.chunks_added ?? 0;
-    document.getElementById("preview-sub").textContent = `Loaded (${chunks} chunks) ✓`;
-    setStatus("Video loaded", "ok");
+    if (url) {
+      updateVideoPreview(url, true, chunks);
+    }
+    setStatus(transcript ? "Transcript loaded" : "Video loaded", "ok");
     return true;
   } catch (err) {
     setStatus("Error", "err");
@@ -145,11 +161,12 @@ async function ingest() {
 
 async function executeAll() {
   const url = document.getElementById("url").value.trim();
+  const transcript = document.getElementById("transcript").value.trim();
   const questionEl = document.getElementById("question");
   const question = questionEl.value.trim();
 
-  if (!url) {
-    setStatus("Paste a YouTube link", "err");
+  if (!url && !transcript) {
+    setStatus("Paste YouTube link or transcript", "err");
     return;
   }
   if (!question) {
@@ -161,7 +178,8 @@ async function executeAll() {
   runBtn.disabled = true;
 
   try {
-    if (url !== lastIngestedUrl) {
+    const currentKey = `${url}::${transcript.length}`;
+    if (currentKey !== lastIngestedKey) {
       const ok = await ingest();
       if (!ok) return;
     }
@@ -169,11 +187,10 @@ async function executeAll() {
     appendMessage("user", question);
     setStatus("Thinking...", "loading");
 
-    // Sirf current question bheja ja raha hai; UI chatHistory LLM ko nahi jayegi
     const res = await fetch(`${API}/ask`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, history: chatHistory }),
     });
     const { data, raw } = await parseResponse(res);
     if (!res.ok) {
@@ -192,4 +209,4 @@ async function executeAll() {
   } finally {
     runBtn.disabled = false;
   }
-} 
+}

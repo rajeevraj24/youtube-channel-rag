@@ -55,7 +55,7 @@ function updateVideoPreview(url, isLoaded = false, chunksCount = null) {
   document.getElementById("thumb").src = `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
   document.getElementById("preview-title").textContent = `Video ID: ${id}`;
   document.getElementById("preview-sub").textContent = isLoaded
-    ? `Loaded (${chunksCount ?? 0} chunks) ✓`
+    ? `Loaded (${chunksCount ?? 0} chunks)`
     : "Ready to load";
   preview.classList.remove("hidden");
 
@@ -100,7 +100,7 @@ function appendMessage(role, content) {
 function clearChat() {
   chatHistory = [];
   document.getElementById("chat-history").innerHTML =
-    '<div class="yt-empty-chat" id="empty-chat">Video load karke koi bhi sawaal poochhein — jaise <i>"summarise the video"</i>.</div>';
+    '<div class="yt-empty-chat" id="empty-chat">Load a video or transcript, then ask a question such as <i>"Summarize the video"</i>.</div>';
   setStatus("Chat cleared", "");
 }
 
@@ -114,7 +114,7 @@ async function ingest() {
   const transcript = document.getElementById("transcript").value.trim();
 
   if (!url && !transcript) {
-    setStatus("Paste YouTube link or transcript", "err");
+    setStatus("Paste a YouTube link or transcript", "err");
     return false;
   }
 
@@ -166,7 +166,7 @@ async function executeAll() {
   const question = questionEl.value.trim();
 
   if (!url && !transcript) {
-    setStatus("Paste YouTube link or transcript", "err");
+    setStatus("Paste a YouTube link or transcript", "err");
     return;
   }
   if (!question) {
@@ -209,4 +209,4 @@ async function executeAll() {
   } finally {
     runBtn.disabled = false;
   }
-}
+} 

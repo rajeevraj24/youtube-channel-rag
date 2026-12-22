@@ -32,7 +32,7 @@
       <div class="yt-player-box" id="player-box">
         <div id="player-placeholder" class="yt-placeholder">
           <div class="yt-play-icon">▶</div>
-          <p>Upar YouTube link paste karein aur <b>Load Video</b> dabayein</p>
+          <p>Paste a YouTube link above and click <b>Load Video</b></p>
         </div>
         <iframe
           id="yt-iframe"
@@ -54,13 +54,13 @@
 
       <div class="yt-transcript-box">
         <div class="yt-transcript-header">
-          <label for="transcript">Transcript Fallback (agar YouTube 403 block kare)</label>
+          <label for="transcript">Manual Transcript</label>
           <button type="button" class="yt-clear-btn" onclick="clearTranscript()">Clear</button>
         </div>
         <textarea
           id="transcript"
           rows="4"
-          placeholder="Optional: YouTube se transcript copy karke yahan paste karein, phir Load Video dabayein..."
+          placeholder="Paste transcript here if automatic fetch is blocked, then click Load Video..."
         ></textarea>
       </div>
     </section>
@@ -73,4 +73,23 @@
 
       <div id="chat-history" class="yt-chat-body">
         <div class="yt-empty-chat" id="empty-chat">
-          Video load karke
+          Load a video or transcript, then ask a question such as <i>"Summarize the video"</i>.
+        </div>
+      </div>
+
+      <div class="yt-chat-input-area">
+        <textarea
+          id="question"
+          rows="2"
+          placeholder="Ask something about the video..."
+        ></textarea>
+        <button id="run-btn" type="button" class="yt-send-btn" onclick="executeAll()">
+          Send
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <script src="/static/app.js?v=3"></script>
+</body>
+</html>

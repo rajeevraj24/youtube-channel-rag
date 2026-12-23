@@ -1,4 +1,3 @@
-```markdown
 # YouTube Channel RAG
 
 A full-stack Retrieval-Augmented Generation (RAG) web app built with **FastAPI**, **TF-IDF + cosine similarity** retrieval, and **Groq LLM**, served with a vanilla HTML/CSS/JS frontend and designed to run within Render Free's 512 MiB RAM limit.
@@ -84,4 +83,4 @@ Open `http://localhost:8000` in your browser.
 
 ```
 
-```
+``` 

@@ -14,7 +14,7 @@ def extract_video_id(url: str) -> str:
 def load_transcript(url: str) -> str:
   api_key = os.getenv("SUPADATA_API_KEY", "").strip()
 
-  # 1. Supadata API (bypasses Render cloud IP blocks)
+  # 1. Supadata API (Render cloud IP block bypass)
   if api_key:
     resp = requests.get(
         "https://api.supadata.ai/v1/transcript",
@@ -26,7 +26,10 @@ def load_transcript(url: str) -> str:
       data = resp.json()
       content = data.get("content", "")
       if isinstance(content, list):
-        text = " ".join(seg.get("text", "") for seg in content).strip()
+        text = " ".join(
+            seg.get("text", "") if isinstance(seg, dict) else str(seg)
+            for seg in content
+        ).strip()
       else:
         text = str(content).strip()
       if text:
@@ -36,7 +39,15 @@ def load_transcript(url: str) -> str:
         f"Supadata API failed ({resp.status_code}): {resp.text}"
     )
 
-  # 2. Local fallback (works on home/laptop IP)
+  # 2. Local fallback (youtube-transcript-api v1.x+)
   video_id = extract_video_id(url)
-  transcript = YouTubeTranscriptApi.get_transcript(video_id)
-  return " ".join(item["text"] for item in transcript) 
+  ytt_api = YouTubeTranscriptApi()
+  fetched = ytt_api.fetch(video_id)
+  parts = [
+      snippet.text if hasattr(snippet, "text") else snippet["text"]
+      for snippet in fetched
+  ]
+  text = " ".join(p.strip() for p in parts if p).strip()
+  if not text:
+    raise RuntimeError("Transcript returned empty.")
+  return text

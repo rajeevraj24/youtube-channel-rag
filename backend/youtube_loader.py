@@ -1,30 +1,42 @@
+import os
 import re
+import requests
 from youtube_transcript_api import YouTubeTranscriptApi
 
 
 def extract_video_id(url: str) -> str:
-    patterns = [
-        r"(?:v=|/)([0-9A-Za-z_-]{11}).*",
-        r"youtu\.be/([0-9A-Za-z_-]{11})",
-    ]
-    for pattern in patterns:
-        match = re.search(pattern, url)
-        if match:
-            return match.group(1)
-    raise ValueError("Invalid YouTube URL")
+  match = re.search(r"(?:v=|\/|youtu\.be\/)([0-9A-Za-z_-]{11})", url)
+  if not match:
+    raise ValueError("Invalid YouTube URL.")
+  return match.group(1)
 
 
 def load_transcript(url: str) -> str:
-    video_id = extract_video_id(url)
-    ytt_api = YouTubeTranscriptApi()
+  api_key = os.getenv("SUPADATA_API_KEY", "").strip()
 
-    try:
-        fetched = ytt_api.fetch(video_id, languages=["en", "hi"])
-    except Exception:
-        fetched = ytt_api.fetch(video_id)
-
-    raw_items = fetched.to_raw_data() if hasattr(fetched, "to_raw_data") else fetched
-    return " ".join(
-        item["text"] if isinstance(item, dict) else item.text
-        for item in raw_items
+  # 1. Supadata API (bypasses Render cloud IP blocks)
+  if api_key:
+    resp = requests.get(
+        "https://api.supadata.ai/v1/transcript",
+        params={"url": url, "text": "true"},
+        headers={"x-api-key": api_key},
+        timeout=30,
     )
+    if resp.status_code == 200:
+      data = resp.json()
+      content = data.get("content", "")
+      if isinstance(content, list):
+        text = " ".join(seg.get("text", "") for seg in content).strip()
+      else:
+        text = str(content).strip()
+      if text:
+        return text
+      raise RuntimeError("Supadata returned an empty transcript.")
+    raise RuntimeError(
+        f"Supadata API failed ({resp.status_code}): {resp.text}"
+    )
+
+  # 2. Local fallback (works on home/laptop IP)
+  video_id = extract_video_id(url)
+  transcript = YouTubeTranscriptApi.get_transcript(video_id)
+  return " ".join(item["text"] for item in transcript) 
